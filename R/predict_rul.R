@@ -50,15 +50,9 @@ predict_rul <- function(data, model, D = NULL, upper = NULL) {
     type <- model$type
 
     if (is.null(D)) {
-      #li <- safe_qRLD_random(alpha/2, n = n, u1 = u1,
-      #                       sigma1 = sigma1, sigma2 = sigma2,
-      #                       ud = ud, vd = vd, p = p, upper = upper)
       med <- safe_qRLD_random(0.5, n = n, u1 = u1,
                               sigma1 = sigma1, sigma2 = sigma2,
                               ud = ud, vd = vd, p = p, upper = upper)
-      #ls <- safe_qRLD_random(1 - alpha/2, n = n, u1 = u1,
-      #                       sigma1 = sigma1, sigma2 = sigma2,
-      #                       ud = ud, vd = vd, p = p, upper = upper)
     } else {
       D_trans <- D
       if (type == "exponential") {
