@@ -1,12 +1,12 @@
-d67723be960eb5af5e47c80fe9592080 *DESCRIPTION
+75d9ac76a29094ee5b57075bc6abe7ec *DESCRIPTION
 e32da6d446dfde528c6babb38a8b67ca *NAMESPACE
 4bb206f8e62e136b8bcade54e6ba6733 *R/RLD.R
 00b4746582fa59b386bd41ec37b98ad8 *R/RLD_random.R
 1903b5c4c5c5931d66d0fb36e5745825 *R/compute_healthindex.R
 7fa6adc8ce9f302216e9a5b77ac4d0aa *R/compute_phi.R
 e647ebca56c83cc42b394165c7fbfd9f *R/design_matrix.R
-0de822e275e1cdf8f3496de8feb1b818 *R/fit_healthindex.R
-334665deed77f72fd57764e7db29d1b0 *R/fit_model.R
+d034f1676d3b8aec2e18fbde5bcae14c *R/fit_healthindex.R
+6932a333610fd7ee3c11db76b9440a10 *R/fit_model.R
 7dcbb9dbf57deb580def321140dbae36 *R/g.R
 6adc390852e7fdccd22f2e8ee324ca05 *R/g2.R
 3dec57077b4bb1a4b4d26abbe03e1c79 *R/healthindex.R
