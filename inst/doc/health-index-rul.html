@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Predict Remaining Useful Life from Multiple Sensors</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Predict Remaining Useful Life from Multiple
+Sensors</h1>
+
+
+
+<p>When several sensors track degradation,
+<code>fit_healthindex()</code> combines their measurements into a single
+health index and fits a degradation model to it. This example uses the
+bundled NASA C-MAPSS FD001 turbofan simulation data. The training
+engines run to failure, and the test histories end before failure.
+Remaining useful life (RUL) is measured in cycles.</p>
+<div id="prepare-the-sensor-readings" class="section level2">
+<h2>Prepare the sensor readings</h2>
+<p>Keep <code>unit</code> and <code>t</code> alongside the selected
+numeric sensor columns. The health index expects signals that trend
+upward as degradation advances. For FD001, reverse the signs of the four
+selected signals that trend downward. Use the same transformation and
+sensor order for training and prediction, since the fitted weights are
+applied by column position.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(degradr)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;train_FD001&quot;</span>, <span class="at">package =</span> <span class="st">&quot;degradr&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;test_FD001&quot;</span>, <span class="at">package =</span> <span class="st">&quot;degradr&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;RUL_FD001&quot;</span>, <span class="at">package =</span> <span class="st">&quot;degradr&quot;</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>sensors <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;T24&quot;</span>, <span class="st">&quot;T50&quot;</span>, <span class="st">&quot;P30&quot;</span>, <span class="st">&quot;Nf&quot;</span>, <span class="st">&quot;Ps30&quot;</span>, <span class="st">&quot;phi&quot;</span>, <span class="st">&quot;NRf&quot;</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>             <span class="st">&quot;BPR&quot;</span>, <span class="st">&quot;htBleed&quot;</span>, <span class="st">&quot;W31&quot;</span>, <span class="st">&quot;W32&quot;</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>decreasing <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;P30&quot;</span>, <span class="st">&quot;phi&quot;</span>, <span class="st">&quot;W31&quot;</span>, <span class="st">&quot;W32&quot;</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>prepare_fd001 <span class="ot">&lt;-</span> <span class="cf">function</span>(data) {</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>  readings <span class="ot">&lt;-</span> data[, <span class="fu">c</span>(<span class="st">&quot;unit&quot;</span>, <span class="st">&quot;t&quot;</span>, sensors)]</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>  readings[decreasing] <span class="ot">&lt;-</span> <span class="fu">lapply</span>(readings[decreasing], <span class="cf">function</span>(x) <span class="sc">-</span>x)</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>  readings[<span class="fu">order</span>(readings<span class="sc">$</span>unit, readings<span class="sc">$</span>t), ]</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>}</span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a>train <span class="ot">&lt;-</span> <span class="fu">prepare_fd001</span>(train_FD001)</span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">prepare_fd001</span>(test_FD001)</span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a>test <span class="ot">&lt;-</span> test[test<span class="sc">$</span>unit <span class="sc">%in%</span> <span class="fu">head</span>(<span class="fu">unique</span>(test<span class="sc">$</span>unit), <span class="dv">3</span>), ]</span></code></pre></div>
+</div>
+<div id="fit-and-plot-the-health-index" class="section level2">
+<h2>Fit and plot the health index</h2>
+<p>Fit a degree-two exponential model. The parameter <code>r</code> sets
+the weight given to variation in the final training health index values
+relative to the fit of the trajectories. Use
+<code>compute_healthindex()</code> to apply the fitted projection to the
+partial histories of three test engines. Its <code>x</code> column is
+the health index and can be plotted with
+<code>plot_degradr()</code>.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">fit_healthindex</span>(train, <span class="at">type =</span> <span class="st">&quot;exponential&quot;</span>, <span class="at">degree =</span> <span class="dv">2</span>, <span class="at">r =</span> <span class="fl">0.8</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>test_index <span class="ot">&lt;-</span> <span class="fu">compute_healthindex</span>(model, test)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">plot_degradr</span>(test_index) <span class="sc">+</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">colour =</span> <span class="fu">factor</span>(unit)) <span class="sc">+</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Cycle&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Health index&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;Engine&quot;</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="predict-and-compare-with-observed-rul" class="section level2">
+<h2>Predict and compare with observed RUL</h2>
+<p>Pass the test sensor histories and the fitted health index model to
+<code>predict_rul()</code>. It applies the stored projection and returns
+the median RUL for each engine. With <code>D</code> omitted, the model
+estimates a random failure threshold from the final observations of the
+training engines.</p>
+<p><code>RUL_FD001</code> gives the true number of cycles remaining
+after each test engine’s last recorded cycle. The row number in that
+table corresponds to the engine identifier in <code>test_FD001</code>.
+Join by this identifier to compare the observed and predicted
+values.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>predicted <span class="ot">&lt;-</span> <span class="fu">predict_rul</span>(test, model)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">names</span>(predicted)[<span class="fu">names</span>(predicted) <span class="sc">==</span> <span class="st">&quot;RUL&quot;</span>] <span class="ot">&lt;-</span> <span class="st">&quot;predicted_RUL&quot;</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>observed <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">unit =</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(RUL_FD001)),</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">observed_RUL =</span> RUL_FD001<span class="sc">$</span>RUL</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="fu">merge</span>(predicted, observed, <span class="at">by =</span> <span class="st">&quot;unit&quot;</span>)</span></code></pre></div>
+<pre><code>##   unit predicted_RUL observed_RUL
+## 1    1     159.24774          112
+## 2    2     122.28548           98
+## 3    3      72.67164           69</code></pre>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
